@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm --prefix server ci && npm --prefix server run db:generate && npm --prefix server run db:migrate:deploy && npm --prefix server run build && npm --prefix client ci && npm --prefix client run build",
+  "buildCommand": "npm --prefix server ci && npm --prefix server run db:generate && npm --prefix server run db:migrate:deploy && npm --prefix server run db:seed && npm --prefix server run build && npm --prefix client ci && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "functions": {
     "api/[...path].ts": {
