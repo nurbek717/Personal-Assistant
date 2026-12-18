@@ -160,7 +160,13 @@ if (existsSync(clientDist)) {
   });
 }
 
-const port = Number(process.env.PORT ?? 3001);
-app.listen(port, () => {
-  console.log(`Suhbatdosh API ${port}-portda ishga tushdi (${apiKey ? 'Gemini' : 'Mock'} rejim)`);
-});
+// Vercel imports the Express app as a serverless function. Keep the local
+// development server available without binding a port in the serverless runtime.
+if (process.env.VERCEL !== '1') {
+  const port = Number(process.env.PORT ?? 3001);
+  app.listen(port, () => {
+    console.log(`Suhbatdosh API ${port}-portda ishga tushdi (${apiKey ? 'Gemini' : 'Mock'} rejim)`);
+  });
+}
+
+export default app;

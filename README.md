@@ -1,21 +1,17 @@
 # Живой собеседник — Madina
 
-## Bepul Render + Supabase deploy
+## Vercel + Supabase deploy
 
-Loyiha ildizidagi `render.yaml` Blueprint Render’da bitta bepul Node web servisni yaratadi. U Vite client va Express API’ni bir domenda beradi. PostgreSQL bazasi uchun Supabase Free ishlatiladi; uning ulanish manzili Render’dagi `DATABASE_URL` secret’iga qo‘lda kiritiladi. Build jarayonida Prisma migratsiyalari va seed ishga tushadi.
+Vercel frontend build’ini statik sayt sifatida, `api/[...path].ts` esa Express API’ni serverless function sifatida ishga tushiradi. PostgreSQL uchun Supabase kerak; `vercel.json` build vaqtida Prisma Client’ni yaratib, migratsiyalarni qo‘llaydi.
 
-### Deploy qilish
+1. GitHub’da private repository yarating va loyiha fayllarini yuboring. `.env`, parollar va API kalitlarini Git’ga qo‘shmang.
+2. Supabase’da project yarating. **Connect → Session pooler** dan connection string oling, `[YOUR-PASSWORD]` ni database parolingizga almashtiring. Parolda `&`, `#`, `?` yoki bo‘sh joy bo‘lsa URL-encode qiling.
+3. Ulanish satriga `schema=public` va `sslmode=require` parametrlarini qo‘shing. Mavjud query parametrlaridan keyin `&schema=public&sslmode=require`, bo‘lmasa `?schema=public&sslmode=require` qo‘shiladi.
+4. Vercel’da **Add New → Project** ni tanlab GitHub repository’ni import qiling. Root Directory loyiha ildizi ekanini tekshiring. `vercel.json` build va API sozlamalarini avtomatik oladi.
+5. Project Settings → Environment Variables bo‘limida `DATABASE_URL` ni Supabase satri bilan qo‘shing. Ixtiyoriy ravishda `GEMINI_API_KEY` va `GEMINI_MODEL` (`gemini-3.5-flash-lite`), hamda `NEWS_RSS_URL` (`https://kun.uz/news/rss`) kiriting. `DATABASE_URL` build vaqtida kerak.
+6. Deploy qiling. Build log muvaffaqiyatli tugagach, `https://<vercel-domain>/api/health` manzilini tekshiring; `{"status":"ok","service":"suhbatdosh-api"}` qaytishi kerak. Bosh sahifadan chat xabari yuborib ham ko‘ring.
 
-1. Supabase’da bepul project yarating va database parolini saqlab qo‘ying. **Connect → Session pooler** dan ulanish satrini oling; host/port/username’ni satrda berilganicha ishlating. Prisma migratsiyalari uchun Session pooler (5432-port) mos.
-2. Repozitoriyni private GitHub repository’ga push qiling. `.env` fayllari va kalitlarni Git’ga qo‘shmang.
-3. Render’da **New → Blueprint** ni tanlab repository’ni ulang, root `render.yaml`-ni tanlang. Blueprint `DATABASE_URL` qiymatini so‘raganda Supabase ulanish satrini kiriting.
-4. Render’ga `DATABASE_URL` kiritayotganda URL’da `sslmode=require` va `schema=public` parametrlari borligini tekshiring. Yo‘q bo‘lsa, mavjud query parametrlaridan keyin `&schema=public&sslmode=require` qo‘shing. URL’da hali `?` bo‘lmasa, `?schema=public&sslmode=require` qo‘shing.
-5. Deploy build vaqtida migratsiya va boshlang‘ich ma’lumotlar avtomatik qo‘llanadi. `https://<service-name>.onrender.com/api/health` manzilini ochib, `{"status":"ok","service":"suhbatdosh-api"}` chiqishini tekshiring. Keyin bosh sahifadan xabar yuborib ko‘ring.
-6. Gemini ishlatmoqchi bo‘lsangiz Render service’ning Environment bo‘limiga `GEMINI_API_KEY` qo‘shing. Kalitsiz `MockProvider` ishlaydi. Maxfiy kalitni Git’ga qo‘shmang.
-
-Sayt va API bir domenda ishlaydi, shuning uchun alohida API URL yoki CORS sozlamasi kerak emas. `DATABASE_URL` ni faqat Render Environment sozlamalarida saqlang; Supabase parolini Git’ga qo‘shmang.
-
-Render’ning bepul web servisi 15 daqiqa so‘rov bo‘lmasa uxlaydi; keyingi so‘rovda taxminan bir daqiqada uyg‘onadi. Supabase Free loyihasi bir hafta kam ishlatilsa vaqtincha pauza qilinishi mumkin, lekin undagi ma’lumotlar saqlanadi. Render Free Postgres bu yo‘riqnomada ishlatilmaydi, chunki u 30 kundan keyin tugaydi.
+Build komandasi migratsiyalarni Supabase bazasiga qo‘llaydi. Har deploy migratsiyani yana tekshiradi; schema o‘zgarganda yangi Prisma migration commit qiling. Vercel Preview deploy’lari ham o‘sha `DATABASE_URL` bilan production bazaga ulanadigan bo‘lsa, Preview’ni o‘chirib qo‘ying yoki alohida test bazasidan foydalaning. Gemini kaliti kiritilmasa demo `MockProvider` ishlaydi.
 
 ## O‘zbekcha tarjima
 
