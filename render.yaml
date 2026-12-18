@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: madina-chat
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm --prefix server ci && npm --prefix server run db:generate && npm --prefix server run build && npm --prefix client ci && npm --prefix client run build
+    preDeployCommand: npm --prefix server run db:migrate:deploy
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    initialDeployHook: npm --prefix server run db:seed
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: madina-chat-db
+          property: connectionString
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: NEWS_RSS_URL
+        value: https://kun.uz/news/rss
+
+databases:
+  - name: madina-chat-db
+    region: frankfurt
+    plan: basic-256mb
+    postgresMajorVersion: 17
+    ipAllowList: []

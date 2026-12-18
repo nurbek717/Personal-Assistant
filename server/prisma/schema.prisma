@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum MessageStatus {
+  COMPLETE
+  FAILED
+}
+
+enum MessageFeedback {
+  LIKE
+  DISLIKE
+}
+
+enum FactCategory {
+  PERSONAL
+  PREFERENCE
+  GOAL
+  RELATIONSHIP
+  OTHER
+}
+
+enum EventKind {
+  USER_SHARED
+  FRIEND_STORY
+  CHARACTER_EVENT
+}
+
+enum MoodDimension {
+  JOY
+  ENERGY
+  WORRY
+}
+
+enum StoryArcStatus {
+  ACTIVE
+  PAUSED
+  COMPLETE
+}
+
+model Message {
+  id          String        @id @default(cuid())
+  role        MessageRole
+  content     String        @db.Text
+  status      MessageStatus @default(COMPLETE)
+  error       String?       @db.Text
+  metadata    Json?
+  feedback    MessageFeedback?
+  replyToId   String?       @unique
+  replyTo     Message?      @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  response    Message?      @relation("MessageReplies")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model UserFact {
+  id            String       @id @default(cuid())
+  category      FactCategory @default(OTHER)
+  subject       String
+  detail        String       @db.Text
+  normalizedKey String       @unique
+  confidence    Float        @default(0.8)
+  lastConfirmed DateTime     @default(now())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  kind        EventKind
+  title       String
+  description String    @db.Text
+  happenedAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  friendId    String?
+  friend      Friend?   @relation(fields: [friendId], references: [id], onDelete: SetNull)
+  storyStepId String?   @unique
+  storyStep   StoryStep? @relation(fields: [storyStepId], references: [id], onDelete: SetNull)
+
+  @@index([happenedAt])
+}
+
+model Friend {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String      @db.Text
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  events      Event[]
+  storyArc    StoryArc?
+}
+
+model StoryArc {
+  id             String         @id @default(cuid())
+  title          String
+  status         StoryArcStatus @default(ACTIVE)
+  currentPosition Int           @default(0)
+  lastAdvancedAt DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  friendId       String         @unique
+  friend         Friend         @relation(fields: [friendId], references: [id], onDelete: Cascade)
+  steps          StoryStep[]
+}
+
+model StoryStep {
+  id          String    @id @default(cuid())
+  position    Int
+  title       String
+  content     String    @db.Text
+  arcId       String
+  arc         StoryArc  @relation(fields: [arcId], references: [id], onDelete: Cascade)
+  event       Event?
+
+  @@unique([arcId, position])
+}
+
+model MoodState {
+  id        String   @id @default("default")
+  joy       Int      @default(60)
+  energy    Int      @default(70)
+  worry     Int      @default(20)
+  updatedAt DateTime @updatedAt
+}
+
+model MoodLog {
+  id            String        @id @default(cuid())
+  dimension     MoodDimension
+  previousValue Int
+  newValue      Int
+  reason        String        @db.Text
+  createdAt     DateTime      @default(now())
+
+  @@index([createdAt])
+}
+
+model Preference {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Float
+  minValue  Float
+  maxValue  Float
+  updatedAt DateTime @updatedAt
+}
+
+model NewsItem {
+  id          String   @id @default(cuid())
+  title       String
+  source      String
+  url         String   @unique
+  publishedAt DateTime?
+  isSample    Boolean  @default(false)
+  fetchedAt   DateTime @default(now())
+}
