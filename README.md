@@ -1,21 +1,21 @@
 # Живой собеседник — Madina
 
-## Render’da production’ga chiqarish
+## Bepul Render + Supabase deploy
 
-Loyiha ildizidagi `render.yaml` Blueprint bitta Node web servisni (Vite client va Express API birga) hamda Frankfurt regionida PostgreSQL bazasini yaratadi. API har deploy’dan oldin Prisma migratsiyalarini qo‘llaydi, boshlang‘ich profil ma’lumotlarini esa faqat birinchi muvaffaqiyatli deploy’dan keyin kiritadi.
+Loyiha ildizidagi `render.yaml` Blueprint Render’da bitta bepul Node web servisni yaratadi. U Vite client va Express API’ni bir domenda beradi. PostgreSQL bazasi uchun Supabase Free ishlatiladi; uning ulanish manzili Render’dagi `DATABASE_URL` secret’iga qo‘lda kiritiladi. Build jarayonida Prisma migratsiyalari va seed ishga tushadi.
 
 ### Deploy qilish
 
-1. Repozitoriyni **private GitHub repository**’ga yuboring. `.env` fayllari va API kalitlarini Git’ga qo‘shmang.
-2. Render’da **New → Blueprint** ni tanlang, GitHub repository’ni ulang va ildizdagi `render.yaml` faylini ko‘rsating.
-3. Blueprint’ni qo‘llashdan oldin web servis va database tariflarini hamda oylik taxminiy narxni tekshiring. Repozitoriydagi tariflar pullik; Render bepul servislarini sinov va preview uchun mo‘ljallaydi, ular doimiy chat ma’lumotlari uchun cheklovlarga ega.
-4. Blueprint’ni qo‘llang. PostgreSQL va birinchi deploy tugashini kuting. Birinchi deploy sxema va boshlang‘ich ma’lumotlarni avtomatik yaratadi.
-5. Ixtiyoriy: Gemini’ni yoqish uchun `madina-chat` servisining Environment bo‘limiga `GEMINI_API_KEY` kiriting. Kalitsiz ilova `MockProvider` bilan ishlaydi. Kalitni faqat Render sozlamalarida saqlang, Git’ga qo‘shmang.
-6. `https://<servis-nomi>.onrender.com/api/health` manzilini oching. `{"status":"ok","service":"suhbatdosh-api"}` chiqsa, API tayyor. So‘ng servisning bosh sahifasini ochib, xabar yuborib ko‘ring.
+1. Supabase’da bepul project yarating va database parolini saqlab qo‘ying. **Connect → Session pooler** dan ulanish satrini oling; host/port/username’ni satrda berilganicha ishlating. Prisma migratsiyalari uchun Session pooler (5432-port) mos.
+2. Repozitoriyni private GitHub repository’ga push qiling. `.env` fayllari va kalitlarni Git’ga qo‘shmang.
+3. Render’da **New → Blueprint** ni tanlab repository’ni ulang, root `render.yaml`-ni tanlang. Blueprint `DATABASE_URL` qiymatini so‘raganda Supabase ulanish satrini kiriting.
+4. Render’ga `DATABASE_URL` kiritayotganda URL’da `sslmode=require` va `schema=public` parametrlari borligini tekshiring. Yo‘q bo‘lsa, mavjud query parametrlaridan keyin `&schema=public&sslmode=require` qo‘shing. URL’da hali `?` bo‘lmasa, `?schema=public&sslmode=require` qo‘shing.
+5. Deploy build vaqtida migratsiya va boshlang‘ich ma’lumotlar avtomatik qo‘llanadi. `https://<service-name>.onrender.com/api/health` manzilini ochib, `{"status":"ok","service":"suhbatdosh-api"}` chiqishini tekshiring. Keyin bosh sahifadan xabar yuborib ko‘ring.
+6. Gemini ishlatmoqchi bo‘lsangiz Render service’ning Environment bo‘limiga `GEMINI_API_KEY` qo‘shing. Kalitsiz `MockProvider` ishlaydi. Maxfiy kalitni Git’ga qo‘shmang.
 
-Sayt va API bir domen ostida ishlaydi, shuning uchun alohida API URL yoki CORS sozlamasi shart emas. Keyingi deploy’larda Render migratsiyalarni oldindan qo‘llaydi, seed esa faqat ilk deploy’da ishlaydi. Blueprint database’ning ichki ulanish manzilidan foydalanadi; servis va database’ni bir regionda qoldiring.
+Sayt va API bir domenda ishlaydi, shuning uchun alohida API URL yoki CORS sozlamasi kerak emas. `DATABASE_URL` ni faqat Render Environment sozlamalarida saqlang; Supabase parolini Git’ga qo‘shmang.
 
-O‘z domeningizni ulash uchun ilk deploy’dan so‘ng Render web servisida **Settings → Custom Domains** bo‘limini ochib, DNS ko‘rsatmalariga amal qiling.
+Render’ning bepul web servisi 15 daqiqa so‘rov bo‘lmasa uxlaydi; keyingi so‘rovda taxminan bir daqiqada uyg‘onadi. Supabase Free loyihasi bir hafta kam ishlatilsa vaqtincha pauza qilinishi mumkin, lekin undagi ma’lumotlar saqlanadi. Render Free Postgres bu yo‘riqnomada ishlatilmaydi, chunki u 30 kundan keyin tugaydi.
 
 ## O‘zbekcha tarjima
 
