@@ -13,8 +13,7 @@
       "framework": "express",
       "entrypoint": "src/index.ts",
       "installCommand": "npm ci",
-      "buildCommand": "npm run db:generate && npm run db:migrate:deploy && npm run db:seed && npm run build",
-      "includeFiles": "prisma/**"
+      "buildCommand": "npm run db:generate && npm run db:migrate:deploy && npm run db:seed && npm run build"
     }
   },
   "rewrites": [
