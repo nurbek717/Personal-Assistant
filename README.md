@@ -2,14 +2,14 @@
 
 ## Vercel + Supabase deploy
 
-Vercel frontend build’ini statik sayt sifatida, `api/[...path].ts` esa Express API’ni serverless function sifatida ishga tushiradi. PostgreSQL uchun Supabase kerak; `vercel.json` build vaqtida Prisma Client’ni yaratib, migratsiyalarni qo‘llaydi.
+Vercel Services frontend (`client`) va Express API (`server`) ni bitta project va domen ostida deploy qiladi. PostgreSQL uchun Supabase kerak; `vercel.json` frontend/API yo‘nalishini belgilaydi, backend build’ida Prisma Client yaratiladi, migratsiyalar va seed qo‘llanadi.
 
 1. GitHub’da private repository yarating va loyiha fayllarini yuboring. `.env`, parollar va API kalitlarini Git’ga qo‘shmang.
 2. Supabase’da project yarating. **Connect → Session pooler** dan connection string oling, `[YOUR-PASSWORD]` ni database parolingizga almashtiring. Parolda `&`, `#`, `?` yoki bo‘sh joy bo‘lsa URL-encode qiling.
 3. Ulanish satriga `schema=public` va `sslmode=require` parametrlarini qo‘shing. Mavjud query parametrlaridan keyin `&schema=public&sslmode=require`, bo‘lmasa `?schema=public&sslmode=require` qo‘shiladi.
-4. Vercel’da **Add New → Project** ni tanlab GitHub repository’ni import qiling. Root Directory loyiha ildizi ekanini tekshiring. `vercel.json` build va API sozlamalarini avtomatik oladi.
-5. Project Settings → Environment Variables bo‘limida `DATABASE_URL` ni Supabase satri bilan qo‘shing. Ixtiyoriy ravishda `GEMINI_API_KEY` va `GEMINI_MODEL` (`gemini-3.5-flash-lite`), hamda `NEWS_RSS_URL` (`https://kun.uz/news/rss`) kiriting. `DATABASE_URL` build vaqtida kerak.
-6. Deploy qiling. Build log muvaffaqiyatli tugagach, `https://<vercel-domain>/api/health` manzilini tekshiring; `{"status":"ok","service":"suhbatdosh-api"}` qaytishi kerak. Bosh sahifadan chat xabari yuborib ham ko‘ring.
+4. Vercel’da **Add New → Project** ni tanlab repository’ni import qiling. Root Directory `./` bo‘lsin, Application Preset `Services` bo‘lsin. `vercel.json` dagi sozlamalarni o‘qitish uchun **Import multi-service project** ni tanlang.
+5. Environment Variables qismiga `DATABASE_URL` sifatida Supabase connection string’ni qo‘shing. Ixtiyoriy `GEMINI_API_KEY`, `GEMINI_MODEL` (`gemini-3.5-flash-lite`) va `NEWS_RSS_URL` (`https://kun.uz/news/rss`) ni ham kiriting. `DATABASE_URL` build vaqtida kerak.
+6. Deploy qiling. Build log muvaffaqiyatli tugagach, `https://<vercel-domain>/api/health` manzilida `{"status":"ok","service":"suhbatdosh-api"}` javobini tekshiring. Keyin bosh sahifadan chatga xabar yuboring.
 
 Build komandasi migratsiyalarni Supabase bazasiga qo‘llaydi. Har deploy migratsiyani yana tekshiradi; schema o‘zgarganda yangi Prisma migration commit qiling. Vercel Preview deploy’lari ham o‘sha `DATABASE_URL` bilan production bazaga ulanadigan bo‘lsa, Preview’ni o‘chirib qo‘ying yoki alohida test bazasidan foydalaning. Gemini kaliti kiritilmasa demo `MockProvider` ishlaydi.
 
