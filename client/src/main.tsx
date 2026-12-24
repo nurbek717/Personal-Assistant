@@ -483,6 +483,7 @@ function App() {
       </section>
       </div>
 
+      {error && <div className="error-banner" role="alert">{error}</div>}
       <form className="composer" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="message-input">{t.placeholder}</label>
         <textarea

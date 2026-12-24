@@ -8,11 +8,7 @@ import { StoryService } from './story-service.js';
 import { NewsService } from './news-service.js';
 import { PreferenceService, type PreferenceStyle } from './preference-service.js';
 import type { MessageFeedback } from '@prisma/client';
-import { readFileSync } from 'node:fs';
-
-const character = JSON.parse(readFileSync(new URL('../../character.json', import.meta.url), 'utf8')) as {
-  name: string; age: number; location: string; occupation: string; personality: string[]; interests: string[];
-};
+import { character } from '../character.js';
 
 const RETRY_DELAY_MS = 400;
 
@@ -180,6 +176,7 @@ export class ChatService {
         assistant: this.serializeMessage(completedMessage),
       };
     } catch (error) {
+      console.error('LLM javobini olishda xato:', error);
       const failedMessage = await prisma.message.update({
         where: { id: assistantMessage.id },
         data: {
