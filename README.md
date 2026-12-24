@@ -1,138 +1,225 @@
-Живой собеседник — Madina
+from pathlib import Path
 
-Веб-приложение для общения с виртуальным персонажем Мадиной. Приложение сохраняет историю диалога, запоминает важные факты о пользователе, отслеживает настроение персонажа и адаптирует стиль ответов.
+content = """# Живой собеседник — Madina
 
-Возможности
+Веб-приложение для общения с виртуальным персонажем Мадиной. AI генерирует ответы, запоминает важные факты из диалогов и адаптирует стиль общения.
 
-* Чат с виртуальным персонажем Madina.
-* Сохранение истории сообщений в PostgreSQL.
-* Память о важных фактах из диалога.
-* Система настроения персонажа.
-* Изменение стиля и длины ответов.
-* Оценка ответов (Like / Dislike).
-* Сюжетные события и персонажи.
-* Отображение новостей из RSS/Atom.
-* Поддержка Google Gemini и локального MockProvider.
+## Возможности
 
-Технологии
+- Чат с виртуальным персонажем.
 
-* Frontend: React, Vite, TypeScript.
-* Backend: Node.js, Express, TypeScript.
-* Database: PostgreSQL, Prisma ORM.
-* AI: Google Gemini (@google/genai).
-* Validation: Zod.
-* News: RSS/Atom.
+- Сохранение истории переписки.
 
-Требования
+- Память о важных фактах из диалогов.
 
-* Node.js 20.19+ или 22.12+.
-* npm.
-* Docker Desktop и Docker Compose.
-* Gemini API Key (необязательно).
+- Система настроения персонажа.
 
-Локальный запуск
+- Настройка длины и стиля ответов.
 
-1. Клонирование проекта
+- Оценка ответов (Like / Dislike).
+
+- Сюжетные события и персонажи.
+
+- Новости из RSS-лент.
+
+## Технологии
+
+- **Frontend:** React, Vite, TypeScript.
+
+- **Backend:** Node.js, Express, TypeScript.
+
+- **База данных:** PostgreSQL, Prisma ORM.
+
+- **AI:** Google Gemini (`@google/genai`).
+
+- **Валидация:** Zod.
+
+## Требования
+
+- Node.js 20.19+ или 22.12+.
+
+- npm.
+
+- Docker Desktop с Docker Compose.
+
+- Ключ Gemini — необязательно.
+
+## Локальный запуск
+
+### 1. Клонирование репозитория
+
+```bash
 
 git clone <repository-url>
+
 cd <project-folder>
 
-2. Настройка окружения
+```
 
-Скопируйте .env.example в .env в корне проекта:
+### 2. Настройка переменных окружения
+
+В корне проекта создайте `.env` из примера:
+
+```bash
 
 cp .env.example .env
 
-При необходимости настройте параметры PostgreSQL и добавьте GEMINI_API_KEY.
+```
 
-Для локального запуска сервер также должен иметь файл server/.env:
+Создайте файл окружения для сервера:
+
+```bash
 
 cp .env server/.env
 
-3. Установка зависимостей
+```
 
-cd client
-npm install
-cd ../server
-npm install
+При необходимости добавьте в `.env` переменную `GEMINI_API_KEY`. Не публикуйте файл `.env` и секретные ключи.
 
-4. Запуск PostgreSQL
+### 3. Установка зависимостей
 
 Из корневой папки проекта выполните:
 
-docker compose up -d db
-
-5. Настройка базы данных
-
-Перейдите в папку server:
-
-npm run db:generate
-npm run db:migrate:deploy
-npm run db:seed
-
-6. Запуск Backend
-
-В папке server:
-
-npm run dev
-
-API будет доступен по адресу:
-
-http://localhost:3001
-
-7. Запуск Frontend
-
-Откройте второй терминал:
+```bash
 
 cd client
+
+npm install
+
+cd ../server
+
+npm install
+
+cd ..
+
+```
+
+### 4. Запуск PostgreSQL
+
+Из корневой папки проекта выполните:
+
+```bash
+
+docker compose up -d db
+
+```
+
+Локальная база данных по умолчанию доступна на `localhost:5433`.
+
+### 5. Подготовка базы данных
+
+Перейдите в папку `server`:
+
+```bash
+
+cd server
+
+npm run db:generate
+
+npm run db:migrate:deploy
+
+npm run db:seed
+
+```
+
+### 6. Запуск Backend
+
+В папке `server` запустите API:
+
+```bash
+
 npm run dev
 
-Frontend будет доступен по адресу:
+```
 
-http://localhost:5173
+API будет доступен по адресу `http://localhost:3001`.
 
-Vite автоматически перенаправляет запросы /api на Backend.
+### 7. Запуск Frontend
 
-Проверка работы
+Откройте второй терминал, перейдите в корневую папку проекта и выполните:
 
-Проверка состояния API:
+```bash
+
+cd client
+
+npm run dev
+
+```
+
+Откройте `http://localhost:5173` в браузере. Запросы `/api` автоматически перенаправляются на Backend.
+
+## Режимы AI
+
+- **Google Gemini** — генерация ответов с помощью AI при наличии `GEMINI_API_KEY`.
+
+- **MockProvider** — демонстрационный режим, который используется без API-ключа.
+
+## Проверка
+
+Проверка доступности API:
+
+```bash
 
 curl http://localhost:3001/api/health
 
-Ожидаемый ответ:
+```
 
-{
-  "status": "ok",
-  "service": "suhbatdosh-api"
-}
+Сборка Backend:
 
-Проверка сборки и тестов:
+```bash
 
 cd server
-npm run build
-npm run test:unit
-cd ../client
+
 npm run build
 
-Структура проекта
+```
+
+Запуск тестов Backend:
+
+```bash
+
+npm run test:unit
+
+```
+
+Сборка Frontend:
+
+```bash
+
+cd ../client
+
+npm run build
+
+```
+
+## Структура проекта
+
+```text
 
 project/
-├── client/          # React frontend
-├── server/          # Express backend
-│   └── prisma/      # Prisma schema и миграции
+
+├── client/       # React-приложение
+
+├── server/       # Express API
+
+│   └── prisma/   # Схема и миграции базы данных
+
 ├── docker-compose.yml
+
 ├── .env.example
+
 └── README.md
 
-AI Provider
+```
 
-Приложение поддерживает два режима:
+## Ограничения
 
-* Google Gemini — генерация ответов с помощью AI.
-* MockProvider — демонстрационный режим без API-ключа.
+В текущей версии нет пользовательской авторизации и разделения данных между несколькими пользователями. `MockProvider` предназначен для демонстрации и не заменяет полноценную AI-модель.
 
-Если GEMINI_API_KEY не указан, автоматически используется MockProvider.
+"""
 
-Примечание
+path = Path("/mnt/data/README.md")
 
-Проект предназначен для демонстрации персонализированного AI-общения. В текущей версии отсутствуют пользовательская авторизация и разделение данных между несколькими пользователями.
+path.write_text(content, encoding="utf-8")
+
+print("README.md создан в корректном Markdown-формате.")
