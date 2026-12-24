@@ -2,7 +2,8 @@
 
 Веб-приложение для общения с виртуальным персонажем Мадиной. AI генерирует ответы, запоминает важные факты из диалогов и адаптирует стиль общения.
 
-<<<<<<< HEAD
+## Vercel + Supabase deploy
+
 Vercel Services frontend (`client`) va Express API (`server`) ni bitta project va domen ostida deploy qiladi. PostgreSQL uchun Supabase kerak; `vercel.json` frontend/API yo‘nalishini belgilaydi, backend build’ida Prisma Client yaratiladi va server TypeScript kodi yig‘iladi. Migratsiya va seed esa bazaga bir marta (yoki schema o‘zgarganda) qo‘lda qo‘llanadi — bu build’ning Supabase ulanish xatolari sabab yiqilishini va Preview deploy’lar production bazani o‘zgartirishini oldini oladi.
 
 1. GitHub’da private repository yarating va loyiha fayllarini yuboring. `.env`, parollar va API kalitlarini Git’ga qo‘shmang.
@@ -21,13 +22,12 @@ Vercel Services frontend (`client`) va Express API (`server`) ni bitta project v
 7. Deploy qiling. Build tugagach, `https://<vercel-domain>/api/health` manzilida `{"status":"ok","service":"suhbatdosh-api"}` javobini tekshiring. Keyin bosh sahifadan chatga xabar yuboring.
 
 Schema o‘zgarganda yangi Prisma migration commit qilib, 4-bosqichdagi `npm run db:migrate:deploy` buyrug‘ini yana bajaring.
-=======
+
 ## Возможности
 
 - Чат с виртуальным персонажем.
 
 - Сохранение истории переписки.
->>>>>>> 327d552477e936ceb362fd79028b60cb39b88a12
 
 - Память о важных фактах из диалогов.
 
