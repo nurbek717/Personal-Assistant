@@ -10,7 +10,7 @@ import { PreferenceService, type PreferenceStyle } from './preference-service.js
 import type { MessageFeedback } from '@prisma/client';
 import { readFileSync } from 'node:fs';
 
-const character = JSON.parse(readFileSync(new URL('../../../character.json', import.meta.url), 'utf8')) as {
+const character = JSON.parse(readFileSync(new URL('../../character.json', import.meta.url), 'utf8')) as {
   name: string; age: number; location: string; occupation: string; personality: string[]; interests: string[];
 };
 

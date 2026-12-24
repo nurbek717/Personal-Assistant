@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ChatResponseSchema, type GenerateReplyInput, type LlmProvider } from './provider.js';
 
 const character = JSON.parse(
-  readFileSync(new URL('../../../character.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../character.json', import.meta.url), 'utf8'),
 ) as Record<string, unknown>;
 
 const responseSchema = {

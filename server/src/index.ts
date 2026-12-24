@@ -149,20 +149,19 @@ app.post('/api/messages', async (request, response) => {
   }
 });
 
-// In production, serve the Vite build from this same origin so /api requests
-// do not need cross-origin configuration. In local development Vite serves UI.
-const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), '../../client/dist');
-if (existsSync(clientDist)) {
-  app.use(express.static(clientDist, { index: false }));
-  app.get('/{*path}', (request, response, next) => {
-    if (request.path.startsWith('/api/')) return next();
-    response.sendFile(resolve(clientDist, 'index.html'));
-  });
-}
-
-// Vercel imports the Express app as a serverless function. Keep the local
-// development server available without binding a port in the serverless runtime.
+// In non-Vercel production, serve the Vite build from this same origin so /api requests
+// do not need cross-origin configuration. In local development Vite serves UI;
+// on Vercel Services the frontend service serves static assets.
 if (process.env.VERCEL !== '1') {
+  const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+  if (existsSync(clientDist)) {
+    app.use(express.static(clientDist, { index: false }));
+    app.get('/{*path}', (request, response, next) => {
+      if (request.path.startsWith('/api/')) return next();
+      response.sendFile(resolve(clientDist, 'index.html'));
+    });
+  }
+
   const port = Number(process.env.PORT ?? 3001);
   app.listen(port, () => {
     console.log(`Suhbatdosh API ${port}-portda ishga tushdi (${apiKey ? 'Gemini' : 'Mock'} rejim)`);

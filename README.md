@@ -2,16 +2,24 @@
 
 ## Vercel + Supabase deploy
 
-Vercel Services frontend (`client`) va Express API (`server`) ni bitta project va domen ostida deploy qiladi. PostgreSQL uchun Supabase kerak; `vercel.json` frontend/API yo‘nalishini belgilaydi, backend build’ida Prisma Client yaratiladi, migratsiyalar va seed qo‘llanadi.
+Vercel Services frontend (`client`) va Express API (`server`) ni bitta project va domen ostida deploy qiladi. PostgreSQL uchun Supabase kerak; `vercel.json` frontend/API yo‘nalishini belgilaydi, backend build’ida Prisma Client yaratiladi va server TypeScript kodi yig‘iladi. Migratsiya va seed esa bazaga bir marta (yoki schema o‘zgarganda) qo‘lda qo‘llanadi — bu build’ning Supabase ulanish xatolari sabab yiqilishini va Preview deploy’lar production bazani o‘zgartirishini oldini oladi.
 
 1. GitHub’da private repository yarating va loyiha fayllarini yuboring. `.env`, parollar va API kalitlarini Git’ga qo‘shmang.
-2. Supabase’da project yarating. **Connect → ORM → Prisma** bo‘limidan Transaction pooler (`6543`) va Session pooler (`5432`) ulanish satrlarini oling. `[YOUR-PASSWORD]` ni database parolingizga almashtiring; maxsus belgilar bo‘lsa, faqat parol qismini URL-encode qiling.
-3. Vercel’da Transaction pooler satrini `DATABASE_URL` ga, Session pooler satrini `DIRECT_URL` ga kiriting. Connection string’larga `schema=public` va `sslmode=require` parametrlarini qo‘shing. Mavjud query parametrlaridan keyin `&schema=public&sslmode=require`, bo‘lmasa `?schema=public&sslmode=require` qo‘shiladi.
-4. Vercel’da **Add New → Project** ni tanlab repository’ni import qiling. Root Directory `./` bo‘lsin, Application Preset `Services` bo‘lsin. `vercel.json` dagi sozlamalarni o‘qitish uchun **Import multi-service project** ni tanlang.
-5. Environment Variables qismiga `DATABASE_URL` va `DIRECT_URL` ni kiriting. `DATABASE_URL` ilova va seed uchun Transaction pooler’dan, `DIRECT_URL` esa migratsiyalar uchun Session pooler’dan foydalanadi. Ixtiyoriy `GEMINI_API_KEY`, `GEMINI_MODEL` (`gemini-3.5-flash-lite`) va `NEWS_RSS_URL` (`https://kun.uz/news/rss`) ni ham qo‘shing.
-6. Deploy qiling. Build log muvaffaqiyatli tugagach, `https://<vercel-domain>/api/health` manzilida `{"status":"ok","service":"suhbatdosh-api"}` javobini tekshiring. Keyin bosh sahifadan chatga xabar yuboring.
+2. Supabase’da project yarating. **Connect → ORM → Prisma** bo‘limidan **Transaction pooler** (`6543`) va **Session pooler** (`5432`) ulanish satrlarini oling. `[YOUR-PASSWORD]` ni database parolingizga almashtiring; maxsus belgilar bo‘lsa, faqat parol qismini URL-encode qiling.
+3. Ulanish satrlarini tayyorlang:
+   - `DATABASE_URL` (Transaction pooler, `6543`): oxiriga `pgbouncer=true&schema=public&sslmode=require` qo‘shing (`?` bo‘lsa `&` bilan). Misol: `postgresql://postgres.<ref>:<password>@<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&schema=public&sslmode=require`.
+   - `DIRECT_URL` (Session pooler, `5432`): oxiriga `schema=public&sslmode=require` qo‘shing (`pgbouncer=true` **qo‘shmang**).
+4. Bir marta bazaga migratsiya va boshlang‘ich ma’lumotlarni (`seed`) qo‘llang (`server` papkasida):
+   ```bash
+   cd server
+   DATABASE_URL="<transaction-pooler-url>" DIRECT_URL="<session-pooler-url>" npm run db:migrate:deploy
+   DATABASE_URL="<transaction-pooler-url>" DIRECT_URL="<session-pooler-url>" npm run db:seed
+   ```
+5. Vercel’da **Add New → Project** ni tanlab repository’ni import qiling. Root Directory `./` bo‘lsin, `vercel.json` dagi multi-service sozlamalarini o‘qitish uchun **Import multi-service project** / `Services` ni tanlang.
+6. Environment Variables qismiga `DATABASE_URL` va `DIRECT_URL` ni kiriting. Ixtiyoriy `GEMINI_API_KEY`, `GEMINI_MODEL` (`gemini-3.5-flash-lite`) va `NEWS_RSS_URL` (`https://kun.uz/news/rss`) ni ham qo‘shing. (`GEMINI_API_KEY` bo‘lmasa `MockProvider` ishlaydi.)
+7. Deploy qiling. Build tugagach, `https://<vercel-domain>/api/health` manzilida `{"status":"ok","service":"suhbatdosh-api"}` javobini tekshiring. Keyin bosh sahifadan chatga xabar yuboring.
 
-Build komandasi migratsiyalarni Supabase bazasiga qo‘llaydi. Har deploy migratsiyani yana tekshiradi; schema o‘zgarganda yangi Prisma migration commit qiling. Vercel Preview deploy’lari ham o‘sha `DATABASE_URL` va `DIRECT_URL` bilan production bazaga ulanadigan bo‘lsa, Preview’ni o‘chirib qo‘ying yoki alohida test bazasidan foydalaning. Gemini kaliti kiritilmasa demo `MockProvider` ishlaydi.
+Schema o‘zgarganda yangi Prisma migration commit qilib, 4-bosqichdagi `npm run db:migrate:deploy` buyrug‘ini yana bajaring.
 
 ## O‘zbekcha tarjima
 
